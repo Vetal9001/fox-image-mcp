@@ -1,0 +1,35 @@
+// FOX MEDIA image MCP — Cloudflare Workers (Free plan only).
+// NO SECRETS IN THIS FILE. Secrets are set in the Cloudflare dashboard
+// (Worker -> Settings -> Variables and Secrets -> type "Secret"):
+//   OWNER_PASSWORD (>=12), LINK_SECRET (>=32), EXPORT_KEY (>=32), API_KEY (>=32, optional),
+//   GITHUB_TOKEN (optional, archive is OFF without it)
+{
+  "name": "fox-image-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "ai": { "binding": "AI" },
+  "kv_namespaces": [
+    // Created automatically on first deploy (wrangler provisions bindings without an id).
+    { "binding": "IMAGES_KV" },
+    { "binding": "OAUTH_KV" }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "LEDGER", "class_name": "Ledger" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ledger"] }],
+  "vars": {
+    // Set after first deploy to the real URL, e.g. https://fox-image-mcp.<subdomain>.workers.dev
+    "PUBLIC_URL": "https://fox-image-mcp.example.workers.dev",
+    // Daily guard (UTC day): production budget 7,000; hard cap 8,000 (reserve, explicit opt-in);
+    // the free allocation is 10,000 and the Free plan fails requests above it (no billing).
+    "DAILY_PRODUCTION_BUDGET": "7000",
+    "DAILY_NEURON_CAP": "8000",
+    "DAILY_IMAGE_CAP": "40",
+    "LINK_TTL_HOURS": "24",
+    "ACCESS_TOKEN_TTL": "3600",
+    "ARCHIVE_MAX_MB": "8",
+    "GITHUB_REPO": "",
+    "GITHUB_BRANCH": "main"
+  }
+}
